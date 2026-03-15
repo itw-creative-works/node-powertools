@@ -21,502 +21,315 @@
   <a href="https://itwcreativeworks.com">Site</a> | <a href="https://www.npmjs.com/package/node-powertools">NPM Module</a> | <a href="https://github.com/itw-creative-works/node-powertools">GitHub Repo</a>
   <br>
   <br>
-  <strong>Node Powertools</strong> is an NPM module for backend and frontend developers that exposes powerful utilities and tools.
+  <strong>Node Powertools</strong> is a lightweight utility library for Node.js and the browser — randomness, type coercion, async control flow, string manipulation, object validation, and more.
 </p>
 
-## 🌐 Node Powertools Works in Node AND browser environments
-Yes, this module works in both Node and browser environments, including compatibility with [Webpack](https://www.npmjs.com/package/webpack) and [Browserify](https://www.npmjs.com/package/browserify)!
+## Install
 
-## 🦄 Features
-* Useful **randomization** tools to mix things up
-* Helpful **polling** utilities to wait for variables or events
-* Powerful **regexify** and **escape** functions to go work with `RegExp`
-
-## 📦 Install Node Powertools
-### Option 1: Install via npm
-Install with npm if you plan to use **Node Powertools** in a Node.js project or in the browser.
+### npm
 ```shell
 npm install node-powertools
 ```
-If you plan to use `node-powertools` in a browser environment, you will probably need to use [Webpack](https://www.npmjs.com/package/webpack), [Browserify](https://www.npmjs.com/package/browserify), or a similar service to compile it.
 
 ```js
-const powertools = require('node-powertools');
+// ESM
+import Powertools from 'node-powertools';
+
+// CJS
+const Powertools = require('node-powertools');
 ```
 
-### Option 2: Install via CDN
-Install with CDN if you plan to use **Node Powertools** only in a browser environment.
+### CDN
 ```html
-<script src="https://cdn.jsdelivr.net/npm/node-powertools@latest/dist/index.min.js"></script>
-<script type="text/javascript">
-  var powertools = Powertools(); // The script above exposes the global variable 'Powertools'
+<script src="https://cdn.jsdelivr.net/npm/node-powertools@latest/dist/powertools.min.js"></script>
+<script>
+  // The script above exposes the global variable 'Powertools'
+  Powertools.random(0, 100);
 </script>
 ```
 
+---
 
-## ⚡️ Usage
-### powertools.random(min, max, options)
-Generate a random number between `min` and `max`. If an array is supplied as the first argument, a random element from the array is returned.
+## Randomness
 
-**Options:**
-- `mode`: `'uniform'` (default) or `'gaussian'` - Distribution mode for random generation
-- `skew`: `0.5` (default) - Only applies to gaussian mode. Controls where the peak of the bell curve is positioned (0 = min, 0.5 = middle, 1 = max)
-
-```js
-// Uniform distribution (equal probability)
-powertools.random(0, 100); // Possible output: 69
-powertools.random(0, 100, {mode: 'uniform'}); // Possible output: 42
-
-// Gaussian distribution (bell curve, centered by default)
-powertools.random(0, 100, {mode: 'gaussian'}); // Possible output: 52 (more likely near 50)
-powertools.random(0, 100, {mode: 'gaussian', skew: 0.8}); // Possible output: 73 (peak shifted toward 80)
-
-// Random element from array
-powertools.random(['Apple', 'Orange', 'Pear']); // Possible output: Orange
-powertools.random(['Apple', 'Orange', 'Pear'], {mode: 'gaussian', skew: 0}); // Possible output: Apple (more likely)
-```
-
-### powertools.chance(probability, options)
-Returns `true` or `false` based on the given `probability` (0 to 1). Uses high-precision random number generation.
+### Powertools.random(min, max, options)
+Generate a random number between `min` and `max`. If an array is supplied as the first argument, a random element is returned.
 
 **Options:**
-- `mode`: `'uniform'` (default) or `'gaussian'` - Distribution mode (passed to `powertools.random()`)
-- `skew`: `0.5` (default) - Only applies to gaussian mode
+- `mode`: `'uniform'` (default) or `'gaussian'` — distribution mode
+- `skew`: `0.5` (default) — gaussian only; controls where the peak sits (0 = min, 0.5 = middle, 1 = max)
 
 ```js
-powertools.chance(0.5); // 50% chance of true
-powertools.chance(0.9); // 90% chance of true
-powertools.chance(0); // Always false
-powertools.chance(1); // Always true
-powertools.chance(0.5, {mode: 'gaussian'}); // 50% chance with gaussian distribution
+Powertools.random(0, 100); // 69
+Powertools.random(0, 100, {mode: 'gaussian'}); // 52 (more likely near 50)
+Powertools.random(0, 100, {mode: 'gaussian', skew: 0.8}); // 73 (peak shifted toward 80)
+Powertools.random(['Apple', 'Orange', 'Pear']); // Orange
 ```
 
-### powertools.arrayify(input)
-Transform the `input` into an array if it is not already.
+### Powertools.chance(probability)
+Returns `true` or `false` based on the given `probability` (0 to 1).
+
 ```js
-powertools.arrayify(1); // Output: [1]
-powertools.arrayify([1]); // Output: [1]
+Powertools.chance(0.5); // 50% chance of true
+Powertools.chance(0.9); // 90% chance of true
+Powertools.chance(0); // Always false
+Powertools.chance(1); // Always true
 ```
 
-### powertools.wait(min, max, options)
-Asynchronously wait for a specified time in milliseconds. If `max` is provided, waits for a random duration between `min` and `max`.
+---
+
+## Arrays
+
+### Powertools.arrayify(input)
+Wrap a value in an array if it isn't one already.
+```js
+Powertools.arrayify(1); // [1]
+Powertools.arrayify([1]); // [1]
+```
+
+### Powertools.uniquify(arr)
+Remove duplicate elements from an array. Works with primitives and objects.
+```js
+Powertools.uniquify([1, 2, 2, 3]); // [1, 2, 3]
+Powertools.uniquify([{id: 1}, {id: 1}, {id: 2}]); // [{id: 1}, {id: 2}]
+```
+
+---
+
+## Async
+
+### Powertools.wait(min, max)
+Wait for a specified time in milliseconds. If `max` is provided, waits a random duration between `min` and `max`.
+
+```js
+await Powertools.wait(1000); // Wait exactly 1 second
+await Powertools.wait(1000, 3000); // Wait random time between 1-3 seconds
+```
+
+### Powertools.poll(fn, options)
+Poll a function until it returns `true`. Supports sync and async functions. Rejects on timeout.
 
 **Options:**
-- `mode`: `'uniform'` (default) or `'gaussian'` - Distribution mode for random wait time
-- `skew`: `0.5` (default) - Only applies to gaussian mode
+- `interval`: `100` (default) — polling interval in ms
+- `timeout`: `2000` (default) — max wait time; set to `0` for infinite
 
 ```js
-await powertools.wait(1000); // Wait exactly 1000 ms (1 second)
-await powertools.wait(1000, 3000); // Wait random time between 1-3 seconds (uniform)
-await powertools.wait(1000, 3000, {mode: 'gaussian'}); // Wait random time, more likely near 2 seconds
-await powertools.wait(1000, 3000, {mode: 'gaussian', skew: 0.8}); // Wait random time, peak near 2600 ms
-```
+await Powertools.poll(() => something === true, {interval: 100, timeout: 30000});
 
-### powertools.poll(fn, options)
-Asynchronously poll a function `fn` until it returns `true`. Supports both synchronous and asynchronous functions. The promise **rejects** if the timeout is reached.
-
-**Options:**
-- `interval`: `100` (default) - Polling interval in milliseconds
-- `timeout`: `2000` (default) - Maximum time to wait in milliseconds. Set to `0` or negative value for infinite polling
-
-```js
-// Poll until condition is met (with timeout)
-await powertools.poll(function (index) {
-  return something === somethingElse;
-}, {interval: 100, timeout: 30000});
-
-// Poll with async function
-await powertools.poll(async function (index) {
+await Powertools.poll(async (index) => {
   const result = await checkSomething();
   return result.isReady;
 }, {interval: 500, timeout: 10000});
-
-// Poll indefinitely (no timeout)
-await powertools.poll(() => isReady, {interval: 100, timeout: 0});
 ```
 
-### powertools.queue(options)
-Creates and returns a `Queue` instance that processes asynchronous functions in FIFO (first in, first out) order. Each function waits for the previous one to resolve or reject before executing.
+### Powertools.queue(options)
+Create a task queue that processes async functions in FIFO order with optional concurrency control.
 
 **Options:**
-- `delay`: `0` (default) - Delay in milliseconds between each function execution
-
-**Queue Methods:**
-- `queue.add(fn)` - Add an async function to the queue and returns a promise that resolves/rejects when the function completes
+- `concurrency`: `1` (default) — number of tasks to run simultaneously
+- `delay`: `0` (default) — delay in ms between executions
 
 ```js
-// Create queue with delay between functions
-const queue = powertools.queue({delay: 100});
+// Serial queue (default)
+const queue = Powertools.queue();
+queue.add(async () => 'first');
+queue.add(async () => 'second'); // Runs after first completes
 
-// Queue the first function
-queue.add(async () => {
-  console.log('Queue 1 started');
-  await powertools.wait(1000);
-  console.log('Queue 1 finished');
-  return 'result1';
+// Concurrent queue — process up to 20 tasks at a time
+const pool = Powertools.queue({concurrency: 20});
+const results = await Promise.all(
+  urls.map((url) => pool.add(() => fetch(url))),
+);
+```
+
+### Powertools.iterate(arr, callback)
+Process each element sequentially with an async callback. Each iteration waits for the previous one to complete.
+
+```js
+await Powertools.iterate([1, 2, 3], async (item, index) => {
+  console.log(`Processing ${item} at index ${index}`);
+  await Powertools.wait(1000);
 });
-
-// Queue the second function
-// This will only begin executing after the first function completes
-queue.add(async () => {
-  console.log('Queue 2 started');
-  await powertools.wait(1000);
-  console.log('Queue 2 finished');
-})
-.then(() => console.log('All queued tasks completed'));
 ```
 
-### powertools.getPromiseState(promise)
-Synchronously checks and returns the state of a `promise`: `'pending'`, `'resolved'`, or `'rejected'`.
-
-**Note:** This is a Node.js-only function (requires `util` module). Does not work in browsers.
+### Powertools.getPromiseState(promise)
+Synchronously check the state of a promise: `'pending'`, `'resolved'`, or `'rejected'`. Node.js only.
 
 ```js
-const promise = new Promise((resolve, reject) => {
-  setTimeout(() => resolve('done'), 1000);
-});
-
-powertools.getPromiseState(promise); // Output: 'pending'
-
-await promise;
-
-powertools.getPromiseState(promise); // Output: 'resolved'
+const promise = new Promise((resolve) => setTimeout(resolve, 1000));
+Powertools.getPromiseState(promise); // 'pending'
 ```
 
-### powertools.waitForPendingPromises(promises, options)
-Polls an array of promises and waits until the number of pending promises drops below `options.max`. Useful for limiting concurrent promise execution. The promise **rejects** if `options.timeout` is reached.
+### Powertools.waitForPendingPromises(promises, options)
+Poll an array of promises and wait until the number of pending promises drops below `max`. Node.js only.
 
 **Options:**
-- `max`: `10` (default) - Maximum number of pending promises allowed before continuing
-- `timeout`: `60000` (default) - Maximum time to wait in milliseconds (60 seconds)
-
-**Note:** This is a Node.js-only function (requires `util` module). Does not work in browsers.
+- `max`: `10` (default) — maximum number of pending promises allowed
+- `timeout`: `60000` (default) — max wait time in ms
 
 ```js
-const promises = [
-  powertools.wait(1000),
-  powertools.wait(2000),
-  powertools.wait(3000),
-];
-
-console.log('Starting processing', promises);
-
-// Wait until no more than 2 promises are pending
-await powertools.waitForPendingPromises(promises, {max: 2, timeout: 5000});
-
-console.log('Finished processing', promises);
+const promises = [Powertools.wait(1000), Powertools.wait(2000), Powertools.wait(3000)];
+await Powertools.waitForPendingPromises(promises, {max: 2, timeout: 5000});
 ```
 
-### powertools.escape(str)
-Add the escape character `\` before any character in `str` that needs to be escaped for a `RegExp`.
-```js
-powertools.escape('*'); // Output: \*
-powertools.escape('/'); // Output: \/
-powertools.escape('\\'); // Output: \\
-powertools.escape('.$^'); // Output: \.\$\^
-```
+---
 
-### powertools.regexify(str)
-Revive a `str` into a `RegExp`. Supports flags. Depending on how you want special characters to be treated, you can use `powertools.escape(str)` prior to using `powertools.regexify(str)`.
-```js
-powertools.regexify('/Apple/'); // Output: RegExp /Apple/
-powertools.regexify('/Apple/i'); // Output: RegExp /Apple/i
-powertools.regexify('Apple'); // Output: Throws error (needs to start and end with /)
-powertools.regexify('/Apple/x'); // Output: Throws error (x is not a valid flag)
+## Strings
 
-powertools.regexify('/Ap.le/'); // Output: RegExp /Ap.le/
-powertools.regexify(`/${powertools.escape('Ap.le')}/`); // Output: RegExp /Ap\.le/
-```
-
-### powertools.timestamp(date, options)
-Converts a `date` into an ISO string, UNIX timestamp, or JavaScript Date object. The `date` parameter accepts a JS `Date`, UNIX timestamp `number`, or date `string`.
+### Powertools.template(str, data, options)
+Replace `{key}` placeholders in a string with values from `data`. Supports nested keys with dot notation.
 
 **Options:**
-- `output`: `'string'` (default), `'unix'`, or `'date'` - Output format
+- `escape`: `true` in browser, `false` in Node (default) — escape HTML characters
+- `brackets`: `['{', '}']` (default) — custom bracket characters
 
 ```js
-// Convert Date object
-powertools.timestamp(new Date('2999/12/31'), {output: 'string'}); // Output: "2999-12-31T08:00:00.000Z"
-powertools.timestamp(new Date('2999/12/31'), {output: 'unix'}); // Output: 32503622400
-powertools.timestamp(new Date('2999/12/31'), {output: 'date'}); // Output: Date object
-
-// Convert UNIX timestamp
-powertools.timestamp(32503622400, {output: 'string'}); // Output: "2999-12-31T08:00:00.000Z"
-powertools.timestamp(32503622400, {output: 'unix'}); // Output: 32503622400
-
-// Convert string
-powertools.timestamp('2999/12/31'); // Output: "2999-12-31T08:00:00.000Z"
-
-// Default behavior (no date provided)
-powertools.timestamp(); // Output: Current timestamp as ISO string
+Powertools.template('Hello {name}', {name: 'World'}); // 'Hello World'
+Powertools.template('{user.name}', {user: {name: 'Jon'}}); // 'Jon'
+Powertools.template('{{x}}', {x: 1}, {brackets: ['{{', '}}']}); // '1'
 ```
 
-### powertools.force(value, type, options)
-Intelligently converts a `value` to a `type` how JavaScript **should**. Supported types: `string`, `number`, `boolean`, `array`, `undefined`.
+### Powertools.hyphenate(str, options)
+Convert a string to kebab-case.
 
-**Array Options:**
-- `trim`: `true` (default) - Trim whitespace from string elements
-- `force`: `'string'`, `'number'`, or `'boolean'` - Force each element to a specific type
+**Options:**
+- `removeNonAlphanumeric`: `true` (default) — strip non-alphanumeric characters
+- `lowercase`: `true` (default) — convert to lowercase
 
 ```js
-// Boolean conversion
-powertools.force('true', 'boolean'); // Output: true
-powertools.force('false', 'boolean'); // Output: false
-powertools.force('0', 'boolean'); // Output: false
-
-// Array conversion
-powertools.force('1,2,3', 'array'); // Output: ['1', '2', '3']
-powertools.force('1,2,3', 'array', {force: 'number'}); // Output: [1, 2, 3]
-powertools.force(' a , b , c ', 'array', {trim: true}); // Output: ['a', 'b', 'c']
-
-// String conversion
-powertools.force(undefined, 'string'); // Output: ''
-powertools.force(123, 'string'); // Output: '123'
-
-// Number conversion
-powertools.force('42', 'number'); // Output: 42
-powertools.force(undefined, 'number'); // Output: 0
+Powertools.hyphenate('Hello World'); // 'hello-world'
+Powertools.hyphenate('Hello World', {lowercase: false}); // 'Hello-World'
 ```
 
-### powertools.defaults(settings, defaults)
-Validates and structures a `settings` object against a `defaults` schema. Automatically fills in missing keys, enforces types, applies min/max constraints, and removes extra keys not defined in the schema.
+### Powertools.escape(str)
+Escape special characters in a string for use in a `RegExp`.
+```js
+Powertools.escape('.*+?'); // '\\.\\*\\+\\?'
+```
+
+### Powertools.regexify(str)
+Convert a string into a `RegExp`. Supports flags.
+```js
+Powertools.regexify('/Apple/i'); // RegExp /Apple/i
+```
+
+---
+
+## Objects
+
+### Powertools.defaults(settings, schema)
+Validate and structure a `settings` object against a `schema`. Fills in missing keys, enforces types, applies min/max constraints, and strips unknown keys.
 
 **Schema Properties:**
 - `types`: Array of valid types (`'string'`, `'number'`, `'boolean'`, `'array'`, `'function'`, `'any'`)
 - `default`: Value to use if the key is missing (can be a function)
-- `value`: Force this value regardless of user input (can be a function)
+- `value`: Force this value regardless of input (can be a function)
 - `min`: Minimum value (for numbers) or minimum length (for strings/arrays)
 - `max`: Maximum value (for numbers) or maximum length (for strings/arrays)
 
 ```js
 const schema = {
-  name: {
-    types: ['string'],
-    default: '',
-    max: 10,
-  },
+  name: { types: ['string'], default: '', max: 10 },
   stats: {
-    level: {
-      types: ['number'],
-      default: 1,
-      min: 1,
-      max: 2,
-    },
-    index: {
-      value: 1, // Always 1, regardless of input
-    },
+    level: { types: ['number'], default: 1, min: 1, max: 10 },
+    admin: { value: false },
   },
 };
 
-// Missing keys filled with defaults
-powertools.defaults({}, schema);
-// Output: {name: '', stats: {level: 1, index: 1}}
+Powertools.defaults({}, schema);
+// {name: '', stats: {level: 1, admin: false}}
 
-// String truncated to max length
-powertools.defaults({name: 'What a long name!'}, schema);
-// Output: {name: 'What a lon', stats: {level: 1, index: 1}}
-
-// Number clamped to max value
-powertools.defaults({stats: {level: 3}}, schema);
-// Output: {name: '', stats: {level: 2, index: 1}}
+Powertools.defaults({name: 'A very long name', stats: {level: 50}}, schema);
+// {name: 'A very lon', stats: {level: 10, admin: false}}
 ```
 
-### powertools.getKeys(obj, prefix)
-Recursively walks through an object and returns an array of all keys, including nested keys using dot notation.
-
+### Powertools.whitelist(obj, keys)
+Return a new object with only the specified keys. Supports nested keys with dot notation.
 ```js
-powertools.getKeys({name: 'Jon Snow'}); // Output: ['name']
-powertools.getKeys({name: 'Jon Snow', favorites: {color: 'red'}}); // Output: ['name', 'favorites.color']
-powertools.getKeys({user: {profile: {age: 25}}}); // Output: ['user.profile.age']
-powertools.getKeys({}); // Output: []
+Powertools.whitelist({a: 1, b: 2, c: 3}, ['a', 'c']); // {a: 1, c: 3}
+Powertools.whitelist({user: {name: 'Jon', age: 25}}, ['user.name']); // {user: {name: 'Jon'}}
 ```
 
-### powertools.isObject(obj)
-Checks if `obj` is a plain object. Returns `false` for `null`, arrays, and other non-object types (unlike JavaScript's native `typeof`).
-
+### Powertools.getKeys(obj)
+Recursively return all keys in an object using dot notation.
 ```js
-powertools.isObject({}); // Output: true
-powertools.isObject({name: 'Jon'}); // Output: true
-powertools.isObject(null); // Output: false
-powertools.isObject([]); // Output: false
-powertools.isObject('string'); // Output: false
+Powertools.getKeys({name: 'Jon', favorites: {color: 'red'}}); // ['name', 'favorites.color']
 ```
 
-### powertools.stringify(obj, replacer, spaces, cycleReplacer)
-Safely stringify an object to JSON, even if it contains circular references. Circular references are replaced with placeholder strings.
-
+### Powertools.isObject(obj)
+Check if a value is a plain object. Returns `false` for `null`, arrays, and other non-object types.
 ```js
-powertools.stringify({}); // Output: '{}'
-powertools.stringify({name: 'Jon'}, null, 2); // Output: Pretty-printed JSON
+Powertools.isObject({}); // true
+Powertools.isObject(null); // false
+Powertools.isObject([]); // false
+```
 
-// Handles circular references
+### Powertools.stringify(obj, replacer, spaces, cycleReplacer)
+Safely stringify an object to JSON, handling circular references.
+```js
 const obj = {name: 'Jon'};
 obj.self = obj;
-powertools.stringify(obj); // Output: '{"name":"Jon","self":"[Circular ~]"}'
+Powertools.stringify(obj); // '{"name":"Jon","self":"[Circular ~]"}'
 ```
 
-### powertools.template(str, data, options)
-Replace all instances of `{key}` in `str` with the corresponding value in `data`. Supports nested keys using dot notation.
+---
+
+## Type Coercion
+
+### Powertools.force(value, type, options)
+Intelligently convert a value to a target type. Supported types: `string`, `number`, `boolean`, `array`, `undefined`.
+
+**Array Options:**
+- `trim`: `true` (default) — trim whitespace from string elements
+- `force`: `'string'`, `'number'`, or `'boolean'` — coerce each element to a specific type
+
+```js
+Powertools.force('true', 'boolean'); // true
+Powertools.force('1,2,3', 'array'); // ['1', '2', '3']
+Powertools.force('1,2,3', 'array', {force: 'number'}); // [1, 2, 3]
+Powertools.force(undefined, 'string'); // ''
+```
+
+---
+
+## Utilities
+
+### Powertools.timestamp(date, options)
+Convert a date into an ISO string, UNIX timestamp, or Date object.
 
 **Options:**
-- `escape`: `true` in browser, `false` in Node (default) - Escape HTML characters in values
-- `brackets`: `['{', '}']` (default) - Custom opening and closing bracket characters
+- `output`: `'string'` (default), `'unix'`, or `'date'`
 
 ```js
-// Basic templating
-powertools.template(
-  'My favorite color is {color}',
-  {color: 'purple'}
-); // Output: 'My favorite color is purple'
-
-// Nested keys
-powertools.template(
-  'Ian\'s favorite color is {ian.color}',
-  {ian: {color: 'purple'}}
-); // Output: 'Ian\'s favorite color is purple'
-
-// HTML escaping
-powertools.template(
-  'My favorite color is {color}',
-  {color: '<b>purple</b>'},
-  {escape: true}
-); // Output: 'My favorite color is &lt;b&gt;purple&lt;/b&gt;'
-
-// Custom brackets
-powertools.template(
-  'My favorite color is %color%',
-  {color: 'purple'},
-  {brackets: ['%', '%']}
-); // Output: 'My favorite color is purple'
+Powertools.timestamp(new Date('2999/12/31'), {output: 'string'}); // '2999-12-31T08:00:00.000Z'
+Powertools.timestamp(new Date('2999/12/31'), {output: 'unix'}); // 32503622400
+Powertools.timestamp(); // Current timestamp as ISO string
 ```
 
-### powertools.uniquify(arr)
-Removes duplicate elements from an array. Works with primitives and objects (uses JSON comparison for objects).
+### Powertools.parseProxy(proxy)
+Parse a proxy string into a structured object. Supports HTTP, SOCKS4, and SOCKS5 protocols.
 
 ```js
-powertools.uniquify([1, 2, 2, 3]); // Output: [1, 2, 3]
-powertools.uniquify(['a', 'b', 'a']); // Output: ['a', 'b']
-powertools.uniquify([{id: 1}, {id: 1}, {id: 2}]); // Output: [{id: 1}, {id: 2}]
+const proxy = Powertools.parseProxy('http://user:pass@1.2.3.4:8080');
+proxy.host; // '1.2.3.4'
+proxy.port; // '8080'
+proxy.valid; // true
+proxy.toString(); // 'http://user:pass@1.2.3.4:8080'
+proxy.toString({auth: false}); // 'http://1.2.3.4:8080'
 ```
 
-### powertools.iterate(arr, callback)
-Sequentially processes each element in an array with an async `callback`. Each callback waits for the previous one to complete before executing (unlike `Promise.all`).
-
-**Callback signature:** `callback(item, index, array)` - Must return a Promise
-
-```js
-const sampleArray = [1, 2, 3, 4, 5];
-
-// Simulate an async operation like a database call
-const asyncTask = (item, index, array) => {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      console.log(`Processing item ${item} at index ${index}`);
-      resolve();
-    }, 1000);
-  });
-};
-
-// Process each item sequentially (one at a time)
-powertools.iterate(sampleArray, asyncTask)
-  .then(() => console.log('All tasks completed.'));
-```
-
-### powertools.execute(command, options, setupCallback)
-Asynchronously execute a `command` in the terminal using `child_process.spawn()`. This is a Node.js-only function.
+### Powertools.execute(command, options, setupCallback)
+Execute a shell command using `child_process.spawn()`. Node.js only.
 
 **Options:**
-- `log`: `false` (default) - Stream output to `process.stdout` and `process.stderr` in real-time
-- `debug`: `false` (default) - Log debug information about command execution
-- `config`: `{}` (default) - Options passed to `child_process.spawn()`:
-  - `stdio`: `'inherit'` if `log: true`, otherwise `'pipe'` (default)
-  - `shell`: `true` (default) - Use shell to handle command chaining (`&&`, `||`, etc.)
-  - `cwd`: Current working directory for the command
-  - Other spawn options supported
-
-**setupCallback**: Optional callback that receives the child process instance
+- `log`: `false` (default) — stream output to stdout/stderr in real-time
+- `debug`: `false` (default) — log debug information
+- `config`: `{}` (default) — options passed to `spawn()` (`cwd`, `shell`, `stdio`, etc.)
 
 ```js
-// Run a simple command
-await powertools.execute('ls -a')
-  .then((output) => console.log('Files:', output));
-
-// Run with custom working directory
-await powertools.execute('ls -a', {
-  config: {cwd: '/path/to/directory'},
-});
-
-// Stream output in real-time
-await powertools.execute('npm install', {
-  log: true,
-});
-
-// Access child process for advanced usage
-await powertools.execute('long-running-command', {}, (child) => {
-  // Can attach additional listeners or kill process
-  child.on('exit', (code) => console.log('Exited with code', code));
+const output = await Powertools.execute('ls -a');
+await Powertools.execute('npm install', {log: true});
+await Powertools.execute('long-command', {}, (child) => {
+  child.on('exit', (code) => console.log('Exited with', code));
 });
 ```
-
-### powertools.whitelist(obj, keys)
-Return a new object with only the specified `keys` from `obj`. Supports nested keys using dot notation.
-```js
-powertools.whitelist({name: 'Jon Snow', age: 25}, ['name']); // Output: {name: 'Jon Snow'}
-powertools.whitelist(
-  {name: 'Jon Snow', stats: {level: 5, hp: 100}},
-  ['name', 'stats.level']
-); // Output: {name: 'Jon Snow', stats: {level: 5}}
-```
-
-### powertools.hyphenate(str, options)
-Convert a `str` to hyphenated case (kebab-case).
-
-**Options:**
-- `removeNonAlphanumeric`: `true` (default) - Remove non-alphanumeric characters
-- `lowercase`: `true` (default) - Convert to lowercase
-
-```js
-powertools.hyphenate('Jon Snow'); // Output: 'jon-snow'
-powertools.hyphenate('Jon Snow', {lowercase: false}); // Output: 'Jon-Snow'
-powertools.hyphenate('Jon Snow!', {removeNonAlphanumeric: true}); // Output: 'jon-snow'
-powertools.hyphenate('Jon Snow!', {removeNonAlphanumeric: false}); // Output: 'jon-snow!'
-```
-
-### powertools.parseProxy(proxy)
-Parse a `proxy` string into an object with `protocol`, `host`, `port`, `username`, `password`, and `valid` properties. Supports HTTP, HTTPS, SOCKS4, and SOCKS5 protocols. The returned object includes `toString()` and `toJSON()` methods.
-
-**toString() Options:**
-- `auth`: `true` (default) - Include authentication in the output string
-
-```js
-// Parse proxy with authentication
-const proxy = powertools.parseProxy('http://username:password@1.2.3.4:8080');
-// Output: {protocol: 'http', host: '1.2.3.4', port: '8080', username: 'username', password: 'password', valid: true}
-
-// Parse proxy without authentication
-const proxy2 = powertools.parseProxy('1.2.3.4:8080');
-// Output: {protocol: 'http', host: '1.2.3.4', port: '8080', username: null, password: null, valid: true}
-
-// Stringify with auth
-console.log(proxy.toString()); // Output: 'http://username:password@1.2.3.4:8080'
-
-// Stringify without auth
-console.log(proxy.toString({auth: false})); // Output: 'http://1.2.3.4:8080'
-
-// SOCKS5 proxy
-const socks = powertools.parseProxy('socks5://user:pass@proxy.example.com:1080');
-console.log(socks.toString()); // Output: 'socks5://user:pass@proxy.example.com:1080'
-```
-
-## 🗨️ Final Words
-If you are still having difficulty, we would love for you to post a question to [the Node Powertools issues page](https://github.com/itw-creative-works/node-powertools/issues). It is much easier to answer questions that include your code and relevant files! So if you can provide them, we'd be extremely grateful (and more likely to help you find the answer!)
-
-## 📚 Projects Using this Library
-[Somiibo](https://somiibo.com/): A Social Media Bot with an open-source module library. <br>
-[JekyllUp](https://jekyllup.com/): A website devoted to sharing the best Jekyll themes. <br>
-[Slapform](https://slapform.com/): A backend processor for your HTML forms on static sites. <br>
-[Proxifly](https://proxifly.com/): A backend processor for your HTML forms on static sites. <br>
-[SoundGrail Music App](https://app.soundgrail.com/): A resource for producers, musicians, and DJs. <br>
-[Hammock Report](https://hammockreport.com/): An API for exploring and listing backyard products. <br>
-
-Ask us to have your project listed! :)

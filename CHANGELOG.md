@@ -15,6 +15,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `Security` in case of vulnerabilities.
 
 ---
+## [3.0.0] - 2026-03-15
+### Breaking
+- Removed individual named exports (e.g., `import { random } from 'node-powertools'`) — use `Powertools.random()` instead
+- Removed `.npmignore` in favor of `package.json` `files` field
+
+### Added
+- Concurrency support for `queue()` — set `{ concurrency: N }` to run N tasks in parallel
+- `window.Powertools` global assignment for CDN/IIFE usage
+- Named `Powertools` export (`import { Powertools } from 'node-powertools'`)
+- IIFE build output (`powertools.min.js`) for CDN `<script>` tag usage
+
+### Changed
+- Migrated to `prepare-package` bundle mode (ESM, CJS, IIFE)
+- Refactored monolithic source into modular files under `src/lib/`
+- Rewrote README with grouped API documentation
+- `dist/` is now gitignored (built on install via `prepare` script)
+
+### Removed
+- Removed `src/testground.js`
+
 ## [2.0.0] - 2025-01-04
 ### Breaking
 - Option in `.template()` to specify whether to escape html or not, which now defaults to `true` when in a browser environment, and `false` otherwise.
