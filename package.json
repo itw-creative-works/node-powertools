@@ -43,7 +43,8 @@
         "fileName": "powertools.min.js"
       }
     },
-    "replace": {}
+    "replace": {},
+    "hooks": {}
   },
   "repository": {
     "type": "git",
@@ -61,11 +62,9 @@
     "url": "https://github.com/itw-creative-works/node-powertools/issues"
   },
   "homepage": "https://itwcreativeworks.com",
-  "dependencies": {
-    "itwcw-package-analytics": "^1.0.8"
-  },
   "devDependencies": {
     "mocha": "^11.7.5",
-    "prepare-package": "^2.0.7"
-  }
+    "prepare-package": "^2.3.0"
+  },
+  "private": false
 }
